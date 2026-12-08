@@ -1,4 +1,5 @@
 require 'json'
+require_relative 'cat_pages'
 
 module Jekyll
   class PayPageGenerator < Generator
@@ -48,7 +49,12 @@ module Jekyll
 
     def load_json(path)
       return [] unless File.exist?(path)
-      JSON.parse(File.read(path, encoding: 'utf-8'))
+      JSON.parse(File.read(path, encoding: 'utf-8')).each do |r|
+        next unless r['dong'].to_s == '기타'
+
+        found = WooaCat.recover_dong(r['addr'])
+        r['dong'] = found if found
+      end
     rescue => e
       Jekyll.logger.warn "PayGenerator:", "#{path} 로드 실패: #{e.message}"
       []
